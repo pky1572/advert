@@ -15,14 +15,14 @@
     <select id="queryAotomatic" resultMap="WebsiteMap">
         select
             websiteid, websitename, websiteurl, createtime, updatetime, state
-        from lighthose.website
+        from website
         where state = #{state}
     </select>
     <!--查询单个-->
     <select id="queryById" resultMap="WebsiteMap">
         select
           websiteid, websitename, websiteurl, createtime, updatetime, state
-        from lighthose.website
+        from website
         where websiteid = #{websiteid}
     </select>
 
@@ -30,21 +30,21 @@
     <select id="queryById" resultMap="WebsiteMap">
         select
           websiteid, websitename, websiteurl, createtime, updatetime, state
-        from lighthose.website
+        from website
         where websiteid = #{websiteid}
     </select>
 
     <select id="queryAllByLimit" resultMap="WebsiteMap">
         select
           websiteid, websitename, websiteurl, createtime, updatetime, state
-        from lighthose.website
-        limit #{offset}, #{limit}
+        from website
+        limit #{limit} offset #{offset}
     </select>
 
     <select id="queryAll" resultMap="WebsiteMap">
         select
           websiteid, websitename, websiteurl, createtime, updatetime, state
-        from lighthose.website
+        from website
         <where>
             <if test="websiteid != null">
                 and websiteid = #{websiteid}
@@ -68,12 +68,12 @@
     </select>
 
     <insert id="insert" keyProperty="websiteid" useGeneratedKeys="true">
-        insert into lighthose.website(websitename, websiteurl, createtime, updatetime, state)
+        insert into website(websitename, websiteurl, createtime, updatetime, state)
         values (#{websitename}, #{websiteurl}, #{createtime}, #{updatetime}, #{state})
     </insert>
 
     <update id="update">
-        update lighthose.website
+        update website
         <set>
             <if test="websitename != null and websitename != ''">
                 websitename = #{websitename},
@@ -95,7 +95,7 @@
     </update>
 
     <delete id="deleteById">
-        delete from lighthose.website where websiteid = #{websiteid}
+        delete from website where websiteid = #{websiteid}
     </delete>
     -->
 </mapper>

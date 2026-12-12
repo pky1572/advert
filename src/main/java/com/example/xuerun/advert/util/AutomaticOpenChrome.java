@@ -1,126 +1,205 @@
 package com.example.xuerun.advert.util;
 
+import com.example.xuerun.advert.config.AppProperties;
 import com.example.xuerun.advert.entity.Picture;
 import com.example.xuerun.advert.entity.Position;
 import com.example.xuerun.advert.entity.Reptile;
 import com.example.xuerun.advert.entity.Website;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.interactions.Actions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 基于 Selenium 4 的页面抓取与截图实现。
+ *
+ * 浏览器（Chrome for Testing headless shell）与驱动（chromedriver）均随包分发，
+ * 路径由外部配置指定，运行期不做任何联网下载。
+ */
 @Component
 public class AutomaticOpenChrome {
 
-    public List<Picture> OpenChrome(Website website, List<Position> positionList, List<Reptile> reptileList, String saveaddress){
+    private static final Logger logger = LoggerFactory.getLogger(AutomaticOpenChrome.class);
 
-        //新增一个预操作对象
-        ChromeOptions options =new ChromeOptions();
-        //取消 chrome正受到自动测试软件的控制的信息栏
-        options.setExperimentalOption("excludeSwitches", new String[]{"enable-automation"});
-        //options.addArguments("disable-infobars");
-        //指定浏览器驱动chromedriver存放地址
-        System.setProperty("webdriver.chrome.driver", "C:\\Users\\10591\\Desktop\\chromedriver.exe");
-        //初始化浏览器名为driver
-        WebDriver driver=new ChromeDriver(options);
-        //窗口最大化
-        driver.manage().window().maximize();
-        //鼠标悬浮
-        Actions action = new Actions(driver);
-        //通过定位将页面滚动条拖到位置
-        JavascriptExecutor js = (JavascriptExecutor) driver;
+    private final AppProperties appProperties;
 
-        //打开网址
-        String url = website.getWebsiteurl();
-        if(!StringUtils.isEmpty(url)){
-            driver.get(url);
-        }else{
-            System.out.println("网址为空");
-        }
+    public AutomaticOpenChrome(AppProperties appProperties) {
+        this.appProperties = appProperties;
+    }
 
-        List<Picture> pictureList = new ArrayList<>();
-        //循环坐标截图
-        for(Position position : positionList){
-            AotomaticScreenshot aotomaticScreenshot = new AotomaticScreenshot();
-            //定位到固定位置
-            WebElement search_text = driver.findElement(By.xpath(position.getRegion()));
-            //移动到元素element对象的“底端”与当前窗口的“底部”对齐
-            js.executeScript("arguments[0].scrollIntoView();", search_text);
-            //鼠标悬浮到此位置（主要是针对滚屏，滚动图片之类的）
-            action.moveToElement(driver.findElement(By.xpath(position.getScrollarea()))).perform();
-            //截图操作
-            String screenshoturl = null;
-            try {
-                //设置文件夹以及图片名
-                Date dt=new Date();
-                SimpleDateFormat sdf=new SimpleDateFormat("yyyyMMdd");
-                SimpleDateFormat sdf1=new SimpleDateFormat("yyyyMMddHHmmss");
-                String data=sdf.format(dt);
-                String rd=sdf1.format(dt)+".png";
-                Thread.sleep(2000);
-                aotomaticScreenshot.Screenshot(saveaddress,data,rd);
-                screenshoturl = saveaddress+'\\'+data+"\\"+rd;
-            } catch (Exception e) {
-                e.printStackTrace();
+    public List<Picture> OpenChrome(Website website, List<Position> positionList, List<Reptile> reptileList) {
+        Path binaryPath = appProperties.resolvedChromeBinary();
+        Path driverPath = appProperties.resolvedChromeDriver();
+        assertExecutable(binaryPath, "浏览器");
+        assertExecutable(driverPath, "浏览器驱动");
+
+        ChromeOptions options = buildChromeOptions(binaryPath);
+
+        // 显式指定驱动位置，避免 Selenium Manager 联网解析/下载驱动
+        System.setProperty("webdriver.chrome.driver", driverPath.toString());
+        System.setProperty("webdriver.chrome.silentOutput", "true");
+
+        ChromeDriverService service = new ChromeDriverService.Builder()
+                .usingDriverExecutable(driverPath.toFile())
+                .usingAnyFreePort()
+                .build();
+
+        WebDriver driver = null;
+        try {
+            driver = new ChromeDriver(service, options);
+            driver.manage().timeouts().pageLoadTimeout(
+                    Duration.ofSeconds(appProperties.getChrome().getPageLoadTimeoutSeconds()));
+            // headless shell 无窗口管理器，使用固定视口而非 maximize
+            driver.manage().window().setSize(new Dimension(1920, 1080));
+
+            Actions action = new Actions(driver);
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+
+            String url = website.getWebsiteurl();
+            if (StringUtils.hasText(url)) {
+                driver.get(url);
+            } else {
+                logger.warn("网址为空，websiteid={}", website.getWebsiteid());
             }
-            List<Picture> pList = new ArrayList<>();
-            List<Picture> pt = new ArrayList<>();
-            //循环坐标获取页面的<a>标签的内容，
-            for (Reptile reptile:reptileList) {
-                if(reptile.getLocationid()==position.getLocationid()){
-                    String html = driver.findElement(By.xpath(reptile.getDivtitle())).getAttribute("innerHTML");
-                    //System.out.println("xxxxxxxxxxxxxxxx"+html);
-                    pt = Analysis(html,website,screenshoturl,position.getLevel());
-                    if(!ObjectUtils.isEmpty(pt)){
-                        for(Picture picture:pt){
-                            pList.add(picture);
+
+            List<Picture> pictureList = new ArrayList<>();
+            for (Position position : positionList) {
+                String screenshotUrl = null;
+                try {
+                    WebElement region = driver.findElement(By.xpath(position.getRegion()));
+                    js.executeScript("arguments[0].scrollIntoView();", region);
+                    if (StringUtils.hasText(position.getScrollarea())) {
+                        action.moveToElement(driver.findElement(By.xpath(position.getScrollarea()))).perform();
+                    }
+                    Thread.sleep(appProperties.getChrome().getScreenshotDelayMillis());
+                    screenshotUrl = captureScreenshot(driver, position);
+                } catch (Exception e) {
+                    logger.error("位置截图失败，locationid={}，region={}",
+                            position.getLocationid(), position.getRegion(), e);
+                }
+
+                List<Picture> pList = new ArrayList<>();
+                for (Reptile reptile : reptileList) {
+                    if (Objects.equals(reptile.getLocationid(), position.getLocationid())) {
+                        String html = driver.findElement(By.xpath(reptile.getDivtitle())).getAttribute("innerHTML");
+                        List<Picture> pt = Analysis(html, website, screenshotUrl, position.getLevel());
+                        if (!ObjectUtils.isEmpty(pt)) {
+                            pList.addAll(pt);
                         }
                     }
-                    continue;
                 }
-                pt=null;
+                pictureList.addAll(pList);
             }
-            for(Picture picture:pList){
-                pictureList.add(picture);
+            return pictureList;
+        } finally {
+            if (driver != null) {
+                try {
+                    driver.quit();
+                } catch (Exception e) {
+                    logger.warn("关闭浏览器失败", e);
+                }
             }
         }
-        //关闭并退出浏览器
-        driver.quit ();
-        return pictureList;
     }
-    
 
+    private ChromeOptions buildChromeOptions(Path binaryPath) {
+        ChromeOptions options = new ChromeOptions();
+        options.setBinary(binaryPath.toFile());
+        options.setExperimentalOption("excludeSwitches", Collections.singletonList("enable-automation"));
+        options.setExperimentalOption("useAutomationExtension", false);
+        options.addArguments(
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--hide-scrollbars",
+                "--window-size=1920,1080",
+                "--disable-background-networking",
+                "--disable-default-apps",
+                "--disable-extensions",
+                "--disable-sync",
+                "--no-default-browser-check",
+                "--no-first-run",
+                "--user-data-dir=" + appProperties.resolvedChromeUserDataDir(),
+                "--remote-allow-origins=*"
+        );
+        boolean isHeadlessShell = binaryPath.getFileName().toString().toLowerCase().contains("headless-shell");
+        if (appProperties.getChrome().isHeadless() && !isHeadlessShell) {
+            options.addArguments("--headless=new");
+        }
+        return options;
+    }
 
-    public List<Picture> Analysis(String html,Website website,String screenshoturl,String level){
+    private void assertExecutable(Path path, String desc) {
+        if (!Files.isRegularFile(path)) {
+            throw new IllegalStateException(desc + "文件不存在: " + path
+                    + "，请检查外部配置文件中的 app.chrome.binary-path / app.chrome.driver-path");
+        }
+        File file = path.toFile();
+        if (!file.canExecute()) {
+            // Linux 下随包解压后可能丢失执行权限，尝试补回
+            file.setExecutable(true, false);
+        }
+    }
+
+    private String captureScreenshot(WebDriver driver, Position position) throws IOException {
+        Path dayDir = appProperties.resolvedScreenshotDir()
+                .resolve(new SimpleDateFormat("yyyyMMdd").format(new Date()));
+        Files.createDirectories(dayDir);
+        String fileName = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date())
+                + "_" + position.getLocationid() + ".png";
+        Path target = dayDir.resolve(fileName);
+
+        File source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+        Files.copy(source.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
+        logger.info("截图已保存: {}", target);
+        return target.toString();
+    }
+
+    public List<Picture> Analysis(String html, Website website, String screenshoturl, String level) {
         List<Picture> pictureList = new ArrayList<>();
-        List<String> list = AnalysisRegEx(html,"<a[^>]*?href=[\"\"'](?<url>[^\"\"']*?)[\"\"'][^>]*?>(?<text>[\\w\\W]*?)</a>");
+        List<String> list = AnalysisRegEx(html, "<a[^>]*?href=[\"'](?<url>[^\"']*?)[\"'][^>]*?>(?<text>[\\w\\W]*?)</a>");
         String url = website.getWebsiteurl();
         int websiteid = website.getWebsiteid();
         String websitename = website.getWebsitename();
-        //循环坐标获取页面的<a>标签的内容，
-        for (String str:list) {
-            //System.out.println(str);
+        for (String str : list) {
             Picture picture = new Picture();
             picture.setWebsiteid(websiteid);
             picture.setWebsitename(websitename);
             picture.setWebsiteurl(url);
-            picture.setArticleurl(AnalysisRegEx(str,"http([^\"]*)").get(0));
-            String title = HandleString(AnalysisRegEx(str,">[^<]*</").get(0));
-            picture.setTitle(title);
-            System.out.println(str+title);
+            List<String> urls = AnalysisRegEx(str, "http([^\"]*)");
+            if (urls.isEmpty()) {
+                continue;
+            }
+            picture.setArticleurl(urls.get(0));
+            List<String> titles = AnalysisRegEx(str, ">[^<]*</");
+            picture.setTitle(titles.isEmpty() ? "" : HandleString(titles.get(0)));
             picture.setPictreurl(screenshoturl);
             picture.setLevel(level);
             pictureList.add(picture);
@@ -128,23 +207,22 @@ public class AutomaticOpenChrome {
         return pictureList;
     }
 
-    public List<String> AnalysisRegEx(String str,String reg){
-        Pattern patten = Pattern.compile(reg);//编译正则表达式
-        Matcher matcher = patten.matcher(str);// 指定要匹配的字符串
+    public List<String> AnalysisRegEx(String str, String reg) {
+        Pattern patten = Pattern.compile(reg);
+        Matcher matcher = patten.matcher(str);
         List<String> matchStrs = new ArrayList<>();
-        while (matcher.find()) { //此处find（）每次被调用后，会偏移到下一个匹配
-            matchStrs.add(matcher.group());//获取当前匹配的值
+        while (matcher.find()) {
+            matchStrs.add(matcher.group());
         }
         return matchStrs;
     }
 
-    public String HandleString(String str){
-        Pattern patten = Pattern.compile("[\\u4e00-\\u9fa5_a-zA-Z0-9]+");//编译正则表达式
-        Matcher matcher = patten.matcher(str);// 指定要匹配的字符串
+    public String HandleString(String str) {
+        Pattern patten = Pattern.compile("[\\u4e00-\\u9fa5_a-zA-Z0-9]+");
+        Matcher matcher = patten.matcher(str);
         StringBuffer sb = new StringBuffer();
-        System.out.println(sb.toString()); //结果：ab1
-        while (matcher.find()) { //此处find（）每次被调用后，会偏移到下一个匹配
-            sb.append(matcher.group());//获取当前匹配的值
+        while (matcher.find()) {
+            sb.append(matcher.group());
         }
         return sb.toString();
     }

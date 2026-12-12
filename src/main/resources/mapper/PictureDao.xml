@@ -19,10 +19,10 @@
 
     <!--批量新增-->
     <insert id="insertBatch">
-        insert into lighthose.picture
+        insert into picture
         (websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state)
         values
-        <foreach collection="list" item="pictureList" separator="," close=";" >
+        <foreach collection="list" item="pictureList" separator="," close="" >
             (#{pictureList.websiteid}, #{pictureList.websiteurl}, #{pictureList.websitename}, #{pictureList.articleurl}, #{pictureList.title},
             #{pictureList.pictreurl}, #{pictureList.modelname}, #{pictureList.level},now(), now(), #{pictureList.state})
         </foreach>
@@ -31,7 +31,7 @@
     <select id="queryAllPicture" resultMap="PictureMap">
         select
         pictreid, websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state
-        from lighthose.picture
+        from picture
         where state = #{state}
         order by websiteid ,title,createtime
     </select>
@@ -39,19 +39,19 @@
     <select id="queryById" resultMap="PictureMap">
         select
           pictreid, websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state
-        from lighthose.picture
+        from picture
         where pictreid = #{pictreid}
     </select>
 
     <insert id="insert" keyProperty="pictreid" useGeneratedKeys="true">
-        insert into lighthose.picture
+        insert into picture
         (websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state)
         values
         (#{websiteid}, #{websiteurl}, #{websitename}, #{articleurl}, #{title}, #{pictreurl}, #{modelname}, #{level}, #{createtime}, #{updatetime}, #{state})
     </insert>
 
     <update id="update">
-        update lighthose.picture
+        update picture
         <set>
             <if test="websiteid != null">
                 websiteid = #{websiteid},
@@ -94,7 +94,7 @@
     <select id="queryById" resultMap="PictureMap">
         select
           pictreid, websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state
-        from lighthose.picture
+        from picture
         where pictreid = #{pictreid}
     </select>
 
@@ -102,14 +102,14 @@
     <select id="queryAllByLimit" resultMap="PictureMap">
         select
           pictreid, websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state
-        from lighthose.picture
-        limit #{offset}, #{limit}
+        from picture
+        limit #{limit} offset #{offset}
     </select>
 
     <select id="queryAll" resultMap="PictureMap">
         select
           pictreid, websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state
-        from lighthose.picture
+        from picture
         <where>
             <if test="pictreid != null">
                 and pictreid = #{pictreid}
@@ -151,12 +151,12 @@
     </select>
 
     <insert id="insert" keyProperty="pictreid" useGeneratedKeys="true">
-        insert into lighthose.picture(websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state)
+        insert into picture(websiteid, websiteurl, websitename, articleurl, title, pictreurl, modelname, level, createtime, updatetime, state)
         values (#{websiteid}, #{websiteurl}, #{websitename}, #{articleurl}, #{title}, #{pictreurl}, #{modelname}, #{level}, #{createtime}, #{updatetime}, #{state})
     </insert>
 
     <update id="update">
-        update lighthose.picture
+        update picture
         <set>
             <if test="websiteid != null">
                 websiteid = #{websiteid},
@@ -196,7 +196,7 @@
     </update>
 
     <delete id="deleteById">
-        delete from lighthose.picture where pictreid = #{pictreid}
+        delete from picture where pictreid = #{pictreid}
     </delete>
 -->
 </mapper>

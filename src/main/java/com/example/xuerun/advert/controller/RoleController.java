@@ -6,7 +6,8 @@ import com.example.xuerun.advert.entity.Website;
 import com.example.xuerun.advert.service.ModelService;
 import com.example.xuerun.advert.service.RoleService;
 import com.example.xuerun.advert.service.WebsiteService;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,7 +29,7 @@ import java.util.regex.Pattern;
 @Controller
 @RequestMapping(value = "/role")
 public class RoleController {
-    static Logger logger = Logger.getRootLogger();
+    private static final Logger logger = LoggerFactory.getLogger(RoleController.class);
     @Autowired
     private RoleService roleService;
     @Resource

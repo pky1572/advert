@@ -18,7 +18,7 @@
     <select id="queryAotomatic" resultMap="RoleMap">
         select
             roleid, modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state
-        from lighthose.role
+        from role
         where state = #{state}
     </select>
 
@@ -26,24 +26,24 @@
     <select id="querytitle" resultMap="RoleMap">
         select
             roleid, modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state
-        from lighthose.role
+        from role
         where roletitle = #{roletitle}
     </select>
     <!--新增所有列-->
     <insert id="insert" >
-        insert into lighthose.role(modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state)
-        value (#{modelid},#{modelname},#{roletitle}, #{websiteid}, #{websiteurl}, now(),now(), #{state})
+        insert into role(modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state)
+        values (#{modelid},#{modelname},#{roletitle}, #{websiteid}, #{websiteurl}, now(),now(), #{state})
     </insert>
     <!--查询一个-->
     <select id="queryById" resultMap="RoleMap">
         select
           roleid, modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state
-        from lighthose.role
+        from role
         where roleid = #{roleid}
     </select>
 
     <update id="update">
-        update lighthose.role
+        update role
         <set>
             <if test="modelid != null">
                 modelid = #{modelid},
@@ -68,27 +68,27 @@
     </update>
 
     <delete id="deleteById">
-        delete from lighthose.role where roleid = #{roleid}
+        delete from role where roleid = #{roleid}
     </delete>
     <!--
     <select id="queryById" resultMap="RoleMap">
         select
           roleid, modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state
-        from lighthose.role
+        from role
         where roleid = #{roleid}
     </select>
 
     <select id="queryAllByLimit" resultMap="RoleMap">
         select
           roleid, modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state
-        from lighthose.role
-        limit #{offset}, #{limit}
+        from role
+        limit #{limit} offset #{offset}
     </select>
 
     <select id="queryAll" resultMap="RoleMap">
         select
           roleid, modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state
-        from lighthose.role
+        from role
         <where>
             <if test="roleid != null">
                 and roleid = #{roleid}
@@ -121,12 +121,12 @@
     </select>
 
     <insert id="insert" keyProperty="roleid" useGeneratedKeys="true">
-        insert into lighthose.role(modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state)
+        insert into role(modelid, modelname, roletitle, websiteid, websiteurl, createtime, updatetime, state)
         values (#{modelid}, #{modelname}, #{roletitle}, #{websiteid}, #{websiteurl}, #{createtime}, #{updatetime}, #{state})
     </insert>
 
     <update id="update">
-        update lighthose.role
+        update role
         <set>
             <if test="modelid != null">
                 modelid = #{modelid},

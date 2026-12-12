@@ -13,7 +13,7 @@
     <select id="queryWebIdAotomatic" resultMap="ReptileMap">
         select
           reptileid, locationid, websiteid, divtitle
-        from lighthose.reptile
+        from reptile
         where websiteid = #{websiteid}
     </select>
 
@@ -21,21 +21,21 @@
     <select id="queryById" resultMap="ReptileMap">
         select
           reptileid, locationid, websiteid, divtitle
-        from lighthose.reptile
+        from reptile
         where reptileid = #{reptileid}
     </select>
 
     <select id="queryAllByLimit" resultMap="ReptileMap">
         select
           reptileid, locationid, websiteid, divtitle
-        from lighthose.reptile
-        limit #{offset}, #{limit}
+        from reptile
+        limit #{limit} offset #{offset}
     </select>
 
     <select id="queryAll" resultMap="ReptileMap">
         select
           reptileid, locationid, websiteid, divtitle
-        from lighthose.reptile
+        from reptile
         <where>
             <if test="reptileid != null">
                 and reptileid = #{reptileid}
@@ -53,12 +53,12 @@
     </select>
 
     <insert id="insert" keyProperty="reptileid" useGeneratedKeys="true">
-        insert into lighthose.reptile(locationid, websiteid, divtitle)
+        insert into reptile(locationid, websiteid, divtitle)
         values (#{locationid}, #{websiteid}, #{divtitle})
     </insert>
 
     <update id="update">
-        update lighthose.reptile
+        update reptile
         <set>
             <if test="locationid != null">
                 locationid = #{locationid},
@@ -74,7 +74,7 @@
     </update>
 
     <delete id="deleteById">
-        delete from lighthose.reptile where reptileid = #{reptileid}
+        delete from reptile where reptileid = #{reptileid}
     </delete>
 -->
 </mapper>

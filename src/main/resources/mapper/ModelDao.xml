@@ -13,14 +13,14 @@
     <select id="queryAotomatic" resultMap="ModelMap">
         select
           modelid, modelname, createtime, updatetime, state
-        from lighthose.brand
+        from brand
         where state = #{state}
     </select>
 
     <select id="queryById" resultMap="ModelMap">
         select
           modelid, modelname, createtime, updatetime, state
-        from lighthose.brand
+        from brand
         where modelid = #{modelid}
     </select>
     <!--
@@ -29,14 +29,14 @@
     <select id="queryAllByLimit" resultMap="ModelMap">
         select
           modelid, modelname, createtime, updatetime, state
-        from lighthose.brand
-        limit #{offset}, #{limit}
+        from brand
+        limit #{limit} offset #{offset}
     </select>
 
     <select id="queryAll" resultMap="ModelMap">
         select
           modelid, modelname, createtime, updatetime, state
-        from lighthose.brand
+        from brand
         <where>
             <if test="modelid != null">
                 and modelid = #{modelid}
@@ -57,12 +57,12 @@
     </select>
 
     <insert id="insert" keyProperty="modelid" useGeneratedKeys="true">
-        insert into lighthose.brand(modelname, createtime, updatetime, state)
+        insert into brand(modelname, createtime, updatetime, state)
         values (#{modelname}, #{createtime}, #{updatetime}, #{state})
     </insert>
 
     <update id="update">
-        update lighthose.brand
+        update brand
         <set>
             <if test="modelname != null and modelname != ''">
                 modelname = #{modelname},
@@ -81,7 +81,7 @@
     </update>
 
     <delete id="deleteById">
-        delete from lighthose.brand where modelid = #{modelid}
+        delete from brand where modelid = #{modelid}
     </delete>
 -->
 </mapper>

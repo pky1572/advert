@@ -216,7 +216,7 @@
                                     <div class="form-group row">
                                         <label class="col-sm-2 col-form-label" >截图地址</label>
                                         <div class="col-sm-10">
-                                            <input type="text" name="pictreurl" class="form-control" placeholder="D:\ScreenShot">
+                                            <input type="text" name="pictreurl" class="form-control" placeholder="截图相对路径，如 data/screenshots/20261211/xxx.png">
                                         </div>
                                     </div>
                                     <div class="form-group row">
