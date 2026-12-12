@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 2bca3d6a2e54681bfd8176897022a16f_bcf99083f5d311f18ec4525400ffa3eb
+    ReservedCode1: 3bgst8TFMUNwUMydTEdJpeqqD/fK572ljBtO4mbxfJeFmxDmxuIDOBcePDHulsDNbyriqVdii8IgOq/j7sxML4wJl+U8CHLTf/Qo33cWXaCqzM7rqhCbLuEo/dNAuI8T/+C5irvlVqY1H6jYWz42P8X7mIAFgqQz3B+a0a2tRoft0tV3D3fQnGpa/jo=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 2bca3d6a2e54681bfd8176897022a16f_bcf99083f5d311f18ec4525400ffa3eb
+    ReservedCode2: 3bgst8TFMUNwUMydTEdJpeqqD/fK572ljBtO4mbxfJeFmxDmxuIDOBcePDHulsDNbyriqVdii8IgOq/j7sxML4wJl+U8CHLTf/Qo33cWXaCqzM7rqhCbLuEo/dNAuI8T/+C5irvlVqY1H6jYWz42P8X7mIAFgqQz3B+a0a2tRoft0tV3D3fQnGpa/jo=
+---
+
 # advert · 广告投放自动截图归档系统
 
 基于 Selenium 的广告投放监测工具：按计划自动打开指定汽车媒体网站，截取广告区域画面，解析页面标题，按车型规则归类后入库，并提供网页检索与 Excel 导出。
@@ -294,3 +305,4 @@ advert/
 ## 说明
 
 本项目最初用于广告公司内部投放取证，代码中保留了当年的命名习惯与部分历史拼写。改造目标是让它在今天仍然能低成本跑起来，而不是重写成一个通用爬虫框架。
+*（内容由AI生成，仅供参考）*

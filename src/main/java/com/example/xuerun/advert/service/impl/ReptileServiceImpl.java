@@ -23,6 +23,22 @@ public class ReptileServiceImpl implements ReptileService {
     public List<Reptile> queryWebIdAotomatic(Integer websiteid) {
         return this.reptileDao.queryWebIdAotomatic(websiteid);
     }
+
+    @Override
+    public Reptile queryByLocationid(Integer locationid) {
+        return this.reptileDao.queryByLocationid(locationid);
+    }
+
+    @Override
+    public boolean insert(Reptile reptile) {
+        return this.reptileDao.insert(reptile) > 0;
+    }
+
+    @Override
+    public boolean update(Reptile reptile) {
+        return this.reptileDao.update(reptile) > 0;
+    }
+
     /**
 
     @Override

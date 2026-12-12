@@ -1,6 +1,7 @@
 package com.example.xuerun.advert.dao;
 
 import com.example.xuerun.advert.entity.Reptile;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -16,6 +17,22 @@ public interface ReptileDao {
      * 查询出所有的自动化的爬虫
      */
     List<Reptile> queryWebIdAotomatic(Integer websiteid);
+
+    /**
+     * 按定位查询爬虫配置（一个定位最多一条）
+     */
+    Reptile queryByLocationid(@Param("locationid") Integer locationid);
+
+    /**
+     * 新增爬虫配置
+     */
+    int insert(Reptile reptile);
+
+    /**
+     * 更新爬虫配置
+     */
+    int update(Reptile reptile);
+
     /**
 
     Reptile queryById(Integer reptileid);

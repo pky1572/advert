@@ -21,6 +21,17 @@ public interface PositionService {
      * 查询出这个定位的信息
      */
     Position queryById(Integer locationid);
+
+    /**
+     * 新增定位
+     */
+    boolean insert(Position position);
+
+    /**
+     * 更新定位
+     */
+    boolean update(Position position);
+
     /**
 
     Position queryById(Integer locationid);

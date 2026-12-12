@@ -55,29 +55,9 @@ public class AutomaticOpenChrome {
     }
 
     public List<Picture> OpenChrome(Website website, List<Position> positionList, List<Reptile> reptileList) {
-        Path binaryPath = appProperties.resolvedChromeBinary();
-        Path driverPath = appProperties.resolvedChromeDriver();
-        assertExecutable(binaryPath, "浏览器");
-        assertExecutable(driverPath, "浏览器驱动");
-
-        ChromeOptions options = buildChromeOptions(binaryPath);
-
-        // 显式指定驱动位置，避免 Selenium Manager 联网解析/下载驱动
-        System.setProperty("webdriver.chrome.driver", driverPath.toString());
-        System.setProperty("webdriver.chrome.silentOutput", "true");
-
-        ChromeDriverService service = new ChromeDriverService.Builder()
-                .usingDriverExecutable(driverPath.toFile())
-                .usingAnyFreePort()
-                .build();
-
         WebDriver driver = null;
         try {
-            driver = new ChromeDriver(service, options);
-            driver.manage().timeouts().pageLoadTimeout(
-                    Duration.ofSeconds(appProperties.getChrome().getPageLoadTimeoutSeconds()));
-            // headless shell 无窗口管理器，使用固定视口而非 maximize
-            driver.manage().window().setSize(new Dimension(1920, 1080));
+            driver = createDriver();
 
             Actions action = new Actions(driver);
             JavascriptExecutor js = (JavascriptExecutor) driver;
@@ -129,7 +109,46 @@ public class AutomaticOpenChrome {
         }
     }
 
+    /**
+     * 创建一个新的浏览器实例。用于自动截图，也供可视化 XPath 取点复用。
+     */
+    public WebDriver createDriver() {
+        return createDriver(null);
+    }
+
+    /**
+     * 创建浏览器实例，可指定独立的用户数据目录，避免并发会话互相抢占同一个 Chrome profile。
+     */
+    public WebDriver createDriver(Path userDataDir) {
+        Path binaryPath = appProperties.resolvedChromeBinary();
+        Path driverPath = appProperties.resolvedChromeDriver();
+        assertExecutable(binaryPath, "浏览器");
+        assertExecutable(driverPath, "浏览器驱动");
+
+        Path profileDir = userDataDir != null ? userDataDir : appProperties.resolvedChromeUserDataDir();
+        ChromeOptions options = buildChromeOptions(binaryPath, profileDir);
+
+        // 显式指定驱动位置，避免 Selenium Manager 联网解析/下载驱动
+        System.setProperty("webdriver.chrome.driver", driverPath.toString());
+        System.setProperty("webdriver.chrome.silentOutput", "true");
+
+        ChromeDriverService service = new ChromeDriverService.Builder()
+                .usingDriverExecutable(driverPath.toFile())
+                .usingAnyFreePort()
+                .build();
+        WebDriver driver = new ChromeDriver(service, options);
+        driver.manage().timeouts().pageLoadTimeout(
+                Duration.ofSeconds(appProperties.getChrome().getPageLoadTimeoutSeconds()));
+        // headless shell 无窗口管理器，使用固定视口而非 maximize
+        driver.manage().window().setSize(new Dimension(1920, 1080));
+        return driver;
+    }
+
     private ChromeOptions buildChromeOptions(Path binaryPath) {
+        return buildChromeOptions(binaryPath, appProperties.resolvedChromeUserDataDir());
+    }
+
+    private ChromeOptions buildChromeOptions(Path binaryPath, Path userDataDir) {
         ChromeOptions options = new ChromeOptions();
         options.setBinary(binaryPath.toFile());
         options.setExperimentalOption("excludeSwitches", Collections.singletonList("enable-automation"));
@@ -146,7 +165,7 @@ public class AutomaticOpenChrome {
                 "--disable-sync",
                 "--no-default-browser-check",
                 "--no-first-run",
-                "--user-data-dir=" + appProperties.resolvedChromeUserDataDir(),
+                "--user-data-dir=" + userDataDir,
                 "--remote-allow-origins=*"
         );
         boolean isHeadlessShell = binaryPath.getFileName().toString().toLowerCase().contains("headless-shell");

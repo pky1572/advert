@@ -80,6 +80,9 @@
                                     <li>
                                         <a href="/pictureExcle">自动导出</a>
                                     </li>
+                                    <li>
+                                        <a href="/xpath">XPath 取点</a>
+                                    </li>
                                 </ul>
                             </li>
                             <li class="has-submenu">

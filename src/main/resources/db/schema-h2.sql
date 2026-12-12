@@ -32,8 +32,8 @@ CREATE TABLE IF NOT EXISTS position
 (
     locationid INT NOT NULL AUTO_INCREMENT,
     websiteid  INT          DEFAULT NULL,
-    region     VARCHAR(255) DEFAULT NULL,
-    scrollarea VARCHAR(255) DEFAULT NULL,
+    region     VARCHAR(2000) DEFAULT NULL,
+    scrollarea VARCHAR(2000) DEFAULT NULL,
     level      VARCHAR(255) DEFAULT NULL,
     PRIMARY KEY (locationid)
 );
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS reptile
     reptileid  INT NOT NULL AUTO_INCREMENT,
     locationid INT          DEFAULT NULL,
     websiteid  INT          DEFAULT NULL,
-    divtitle   VARCHAR(255) DEFAULT NULL,
+    divtitle   VARCHAR(2000) DEFAULT NULL,
     PRIMARY KEY (reptileid)
 );
 
@@ -71,3 +71,8 @@ CREATE TABLE IF NOT EXISTS website
     state       INT         DEFAULT 1,
     PRIMARY KEY (websiteid)
 );
+
+-- 兼容已存在的数据库：XPath 可能超过 255 字符，启动时扩展字段长度（重复执行安全）
+ALTER TABLE position ALTER COLUMN region VARCHAR(2000);
+ALTER TABLE position ALTER COLUMN scrollarea VARCHAR(2000);
+ALTER TABLE reptile ALTER COLUMN divtitle VARCHAR(2000);

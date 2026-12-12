@@ -29,6 +29,16 @@ public class PositionServiceImpl implements PositionService {
         return this.positionDao.queryById(locationid);
     }
 
+    @Override
+    public boolean insert(Position position) {
+        return this.positionDao.insert(position) > 0;
+    }
+
+    @Override
+    public boolean update(Position position) {
+        return this.positionDao.update(position) > 0;
+    }
+
     /**
 
     @Override

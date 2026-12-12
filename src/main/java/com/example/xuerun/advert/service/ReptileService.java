@@ -18,6 +18,21 @@ public interface ReptileService {
     List<Reptile> queryWebIdAotomatic(Integer websiteid);
 
     /**
+     * 按定位查询爬虫配置
+     */
+    Reptile queryByLocationid(Integer locationid);
+
+    /**
+     * 新增爬虫配置
+     */
+    boolean insert(Reptile reptile);
+
+    /**
+     * 更新爬虫配置
+     */
+    boolean update(Reptile reptile);
+
+    /**
 
     Reptile queryById(Integer reptileid);
 

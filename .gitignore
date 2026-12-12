@@ -29,3 +29,6 @@ data/
 logs/
 *.mv.db
 *.trace.db
+
+# 随包分发的浏览器二进制，不入库
+browser/

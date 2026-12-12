@@ -77,4 +77,36 @@
         delete from reptile where reptileid = #{reptileid}
     </delete>
 -->
+
+    <!--按定位查询-->
+    <select id="queryByLocationid" resultMap="ReptileMap">
+        select
+          reptileid, locationid, websiteid, divtitle
+        from reptile
+        where locationid = #{locationid}
+        limit 1
+    </select>
+
+    <!--新增爬虫配置-->
+    <insert id="insert" keyProperty="reptileid" useGeneratedKeys="true">
+        insert into reptile(locationid, websiteid, divtitle)
+        values (#{locationid}, #{websiteid}, #{divtitle})
+    </insert>
+
+    <!--更新爬虫配置-->
+    <update id="update">
+        update reptile
+        <set>
+            <if test="locationid != null">
+                locationid = #{locationid},
+            </if>
+            <if test="websiteid != null">
+                websiteid = #{websiteid},
+            </if>
+            <if test="divtitle != null">
+                divtitle = #{divtitle},
+            </if>
+        </set>
+        where reptileid = #{reptileid}
+    </update>
 </mapper>

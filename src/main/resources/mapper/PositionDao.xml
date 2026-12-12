@@ -92,4 +92,30 @@
         delete from position where locationid = #{locationid}
     </delete>
 -->
+
+    <!--新增定位-->
+    <insert id="insert" keyProperty="locationid" useGeneratedKeys="true">
+        insert into position(websiteid, region, scrollarea, level)
+        values (#{websiteid}, #{region}, #{scrollarea}, #{level})
+    </insert>
+
+    <!--更新定位-->
+    <update id="update">
+        update position
+        <set>
+            <if test="websiteid != null">
+                websiteid = #{websiteid},
+            </if>
+            <if test="region != null">
+                region = #{region},
+            </if>
+            <if test="scrollarea != null">
+                scrollarea = #{scrollarea},
+            </if>
+            <if test="level != null and level != ''">
+                level = #{level},
+            </if>
+        </set>
+        where locationid = #{locationid}
+    </update>
 </mapper>

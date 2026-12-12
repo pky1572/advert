@@ -21,6 +21,17 @@ public interface PositionDao {
      * 查询出这个定位的信息
      */
     Position queryById(@Param("locationid")Integer locationid);
+
+    /**
+     * 新增定位
+     */
+    int insert(Position position);
+
+    /**
+     * 更新定位
+     */
+    int update(Position position);
+
     /**
 
     Position queryById(Integer locationid);
