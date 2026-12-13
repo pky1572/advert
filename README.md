@@ -25,6 +25,7 @@ AIGC:
 - [技术栈](#技术栈)
 - [快速开始](#快速开始)
 - [配置说明](#配置说明)
+- [可视化 XPath 取点](#可视化-xpath-取点)
 - [数据模型](#数据模型)
 - [定时任务](#定时任务)
 - [页面路由](#页面路由)
@@ -40,6 +41,7 @@ AIGC:
 | --- | --- |
 | 定时自动截图 | Quartz 按 cron 触发，遍历启用状态的网站逐个截图，无需人工干预 |
 | 区域定位 | 通过 XPath 指定截图前需要滚动到的区域，以及需要悬浮触发的按钮，解决广告位懒加载问题 |
+| 可视化取点 | 内置 `/xpath` 页面，输入网址后在截图上点选目标位置，自动生成唯一 XPath，可一键保存到 `position`、`reptile`，无需手工编写 |
 | 标题解析归集 | 从广告位容器的 HTML 中提取 `<a>` 链接与标题，形成「截图 + 落地页 + 标题」三元组 |
 | 车型规则归类 | 按标题关键词匹配车型规则，命中标记为有效数据，未命中归入「未归类」 |
 | 网页检索 | 按状态（正常 / 无效 / 已删除）浏览截图记录，支持编辑、删除、手工补录 |
@@ -159,9 +161,9 @@ java -jar target/advert.jar
 | `server.address` | `0.0.0.0` | 监听所有网卡，便于局域网访问 |
 | `server.port` | `8888` | HTTP 端口 |
 | `spring.datasource.url` | `jdbc:h2:file:./data/db/advert;MODE=MySQL;...` | H2 文件库位置 |
-| `app.chrome.binary-path` | `./browser/linux64/chrome-headless-shell` | 浏览器可执行文件 |
+| `app.chrome.binary-path` | `./browser/linux64/chrome-linux64/chrome` | 浏览器可执行文件（Windows 为 `./browser/win64/chrome-win64/chrome.exe`） |
 | `app.chrome.driver-path` | `./browser/linux64/chromedriver` | 驱动可执行文件 |
-| `app.chrome.headless` | `true` | 完整 Chrome 时追加 `--headless=new`；headless shell 自动忽略 |
+| `app.chrome.headless` | `true` | 为 `true` 时追加 `--headless=new`，服务器无桌面环境必须开启 |
 | `app.chrome.user-data-dir` | `./data/chrome-profile` | 独立浏览器配置目录，不触碰系统 Chrome 配置 |
 | `app.chrome.page-load-timeout-seconds` | `60` | 页面加载超时 |
 | `app.chrome.screenshot-delay-millis` | `2000` | 滚动/悬浮后的等待时间，用于等广告位渲染 |
@@ -169,7 +171,7 @@ java -jar target/advert.jar
 | `app.storage.export-dir` | `./data/export` | Excel 与截图副本导出目录 |
 | `app.storage.log-dir` | `./logs` | 应用日志目录 |
 
-分发包为两个平台各生成了一份匹配的配置，Linux 指向 `browser/linux64`，Windows 指向 `browser/win64`。
+分发包为两个平台各生成了一份匹配的配置：Linux 指向 `browser/linux64/chrome-linux64/chrome`，Windows 指向 `browser/win64/chrome-win64/chrome.exe`，均携带完整版 Chrome for Testing。原 chrome-headless-shell 在 Selenium 4 下会出现 `unable to discover open pages`，已弃用。
 
 ---
 
@@ -199,7 +201,7 @@ java -jar target/advert.jar
 3. 在 `reptile` 中配置标题容器 XPath（`divtitle`），其 `locationid` 对应上一步的位置；
 4. 在 `role` 中建立「标题关键词 → 车型」的映射，供截图后自动归类。
 
-维护入口任选其一：
+第 2、3 步现在也可以直接在 `/xpath` 页面完成：打开目标站点、点选取点、选择保存目标即可写库，无需手工编写 XPath。其余情况仍可通过以下入口维护：
 
 ```bash
 # 停服务后，用 H2 自带 Shell 直接改库（H2 jar 在包内 maven 依赖或分发包中）
@@ -232,6 +234,30 @@ cron 目前硬编码在代码中，调整执行时间需要改源码重新打包
 
 ---
 
+## 可视化 XPath 取点
+
+给不写代码的运营人员准备的截图位置维护工具，用来替代手工编写 `position.region`、`position.scrollarea` 与 `reptile.divtitle`。
+
+访问 `/xpath`：
+
+1. 输入目标网址，服务端用包内 Chrome 以 headless 模式打开，返回当前视口截图；
+2. 在截图上点击目标位置，后台通过 `document.elementFromPoint` 命中元素，生成 XPath，并统计该 XPath 在页面中的命中数量；
+3. 页面显示元素标签、id、class、文本与高亮框，可手工微调 XPath 后点「校验唯一性」重新定位；
+4. 选择保存目标（截图区域 / 悬浮元素 / 标题容器）与对应网站、位置记录，一键写库，也可新建定位记录。
+
+辅助能力：上滚/下滚、回到顶部/底部、刷新、后退；滚动后截图与坐标映射同步换算；复制 XPath。
+
+**书签脚本兜底**：取点页右下角提供 `picker.js` 书签，拖到浏览器书签栏后，可在操作员本机浏览器中对任意已登录页面悬停高亮、点击生成 XPath 并复制，粘贴回后台保存。适用于服务端拿不到登录态、或服务端与本地看到的页面不一致的站点。
+
+注意：
+
+- 服务端渲染结果受服务器网络、Cookie、地域影响，与操作员本地页面可能不同，优先用书签脚本核对；
+- 截图上的 iframe 内部元素无法直接命中，只能取到 iframe 本身；
+- 动态 class 的站点建议生成后先点「校验唯一性」，确认命中数为 1 再保存；
+- 取点会话保存在内存中，服务重启后需重新打开页面。
+
+---
+
 ## 页面路由
 
 | 路径 | 方法 | 说明 |
@@ -246,6 +272,8 @@ cron 目前硬编码在代码中，调整执行时间需要改源码重新打包
 | `/picture/toinsertpicture`、`/picture/insterpicture` | GET / POST | 手工补录 |
 | `/role/rolelist`、`/role/insert` 等 | GET / POST | 归类规则维护 |
 | `/website/websitelist` | GET | 监测网站列表 |
+| `/xpath` | GET | 可视化 XPath 取点页面 |
+| `/xpath/api/open`、`/pick`、`/scroll`、`/resolve`、`/save`、`/close` | POST | 打开页面、取点、滚动、校验、保存与关闭会话 |
 | `/model/selectOne`、`/position/selectOne`、`/reptile/selectOne` | GET | 字典与配置查询接口 |
 
 ---
@@ -287,6 +315,8 @@ advert/
 - **单实例单写**：H2 文件库不适合多进程并发写，同一数据目录只能运行一个实例。
 - **全量查询**：列表与导出均为全表查询，数据量到十万级后需要补分页与索引优化。
 - **定时任务串行**：Quartz 默认线程池下，网站数量多时一轮截图耗时较长，可能影响下一轮触发。
+- **取点会话为内存态**：`/xpath` 的浏览器会话按实例保存在 JVM 内存，重启即失效，多实例部署需改造为集中存储。
+- **取点不支持 iframe 内部**：截图点击只能命中 iframe 元素本身，跨域 iframe 内容需用书签脚本在本地取点。
 
 ---
 
@@ -297,6 +327,7 @@ advert/
 - [ ] 截图改为元素级裁剪，支持按位置保存局部图
 - [ ] 解析层由正则升级为 DOM 选择器，并提供改版自检
 - [ ] 列表分页、按车型/日期/网站多条件筛选
+- [x] 提供可视化 XPath 取点页面，运营可自助维护截图位置
 - [ ] 截图任务并发化与失败重试队列
 - [ ] 提供 Docker 镜像与 docker-compose 部署方式
 
